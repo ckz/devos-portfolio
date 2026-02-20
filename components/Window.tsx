@@ -1,7 +1,5 @@
 'use client';
-import { useRef } from 'react';
 import { Rnd } from 'react-rnd';
-import { X, Minus, Square } from 'lucide-react';
 import { WindowState } from './types';
 
 interface Props {
@@ -9,20 +7,33 @@ interface Props {
   children: React.ReactNode;
   onClose: () => void;
   onMinimize: () => void;
+  onToggleMaximize: () => void;
   onFocus: () => void;
   onMove: (x: number, y: number) => void;
   onResize: (w: number, h: number) => void;
 }
 
-export default function Window({ state, children, onClose, onMinimize, onFocus, onMove, onResize }: Props) {
+export default function Window({
+  state,
+  children,
+  onClose,
+  onMinimize,
+  onToggleMaximize,
+  onFocus,
+  onMove,
+  onResize,
+}: Props) {
   return (
     <Rnd
-      default={{ x: state.x, y: state.y, width: state.width, height: state.height }}
+      size={{ width: state.width, height: state.height }}
+      position={{ x: state.x, y: state.y }}
       minWidth={300}
       minHeight={200}
       bounds="parent"
       dragHandleClassName="window-titlebar"
       style={{ zIndex: state.zIndex, position: 'absolute' }}
+      disableDragging={state.isMaximized}
+      enableResizing={!state.isMaximized}
       onMouseDown={onFocus}
       onDragStop={(_, d) => onMove(d.x, d.y)}
       onResizeStop={(_, __, ref, ___, pos) => {
@@ -46,7 +57,11 @@ export default function Window({ state, children, onClose, onMinimize, onFocus, 
           {/* Traffic lights */}
           <button onClick={onClose}   className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-400 transition-colors" title="Close" />
           <button onClick={onMinimize} className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-400 transition-colors" title="Minimize" />
-          <button className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-400 transition-colors" title="Maximize" />
+          <button
+            onClick={onToggleMaximize}
+            className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-400 transition-colors"
+            title={state.isMaximized ? 'Restore' : 'Maximize'}
+          />
           <span className="ml-3 text-xs text-slate-400 font-mono">{state.title}</span>
         </div>
         {/* Content */}

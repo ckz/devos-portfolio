@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
+import { AppId } from '../types';
 
 const COMMANDS: Record<string, string | string[]> = {
   help: [
@@ -102,6 +103,9 @@ export default function TerminalApp() {
     if (result) {
       const outputs = Array.isArray(result) ? result : [result];
       outputs.forEach(t => newLines.push({ type: 'output', text: t }));
+      if (trimmed === 'exit') {
+        window.dispatchEvent(new CustomEvent<{ id: AppId }>('devos:close-app', { detail: { id: 'terminal' } }));
+      }
     } else {
       newLines.push({ type: 'error', text: `command not found: ${trimmed}. Try "help"` });
     }

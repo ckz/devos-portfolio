@@ -47,9 +47,9 @@ export default function AboutApp() {
       </div>
 
       <p className="mt-4 text-slate-400 text-xs leading-relaxed">
-        I turn coffee into code and ideas into products. Passionate about building fast, 
-        accessible, and delightful web experiences. When I'm not shipping features, 
-        I'm probably reading about distributed systems or arguing about tabs vs spaces.
+        I turn coffee into code and ideas into products. Passionate about building fast,
+        accessible, and delightful web experiences. When I&apos;m not shipping features,
+        I&apos;m probably reading about distributed systems or arguing about tabs vs spaces.
       </p>
     </div>
   );

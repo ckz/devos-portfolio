@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevOS Portfolio
 
-## Getting Started
+An interactive macOS-inspired developer portfolio built with Next.js, React, TypeScript, Tailwind CSS, and Framer Motion.
 
-First, run the development server:
+## Features
+
+- Boot sequence with animated startup log
+- Desktop with menu bar, dock, and context menu
+- Draggable/resizable app windows
+- Window controls: open, focus, minimize, maximize/restore, close
+- Built-in apps:
+  - About
+  - Projects
+  - Terminal (with command history + `exit` support)
+  - Skills
+  - Finder
+  - Mail
+  - Music
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- Framer Motion
+- react-rnd
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev      # start local dev server
+npm run lint     # run ESLint
+npm run build    # production build
+npm run start    # run production server
+```
 
-## Learn More
+Note: in restricted/sandboxed environments, Turbopack can fail during `npm run build`. If that happens, use:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx next build --webpack
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Customization
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Update app content in `/components/apps/*`
+- Edit desktop/dock behavior in `/components/Desktop.tsx`, `/components/Dock.tsx`, `/components/WindowManager.tsx`
+- Tweak visual theme in `/app/globals.css`
 
-## Deploy on Vercel
+## Environment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copy `.env.example` to `.env.local` only if you add integrations (email, AI features, etc.).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cp .env.example .env.local
+```
+
+Do not commit real credentials.

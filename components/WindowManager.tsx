@@ -1,6 +1,6 @@
 'use client';
-import { useState, useCallback } from 'react';
-import { AppId, WindowState } from './types';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { AppId, DevosWindowBridge, WindowState } from './types';
 import Window from './Window';
 import AboutApp from './apps/AboutApp';
 import ProjectsApp from './apps/ProjectsApp';
@@ -32,14 +32,19 @@ const DEFAULT_WINDOWS: WindowState[] = [
 
 export default function WindowManager() {
   const [windows, setWindows] = useState<WindowState[]>(DEFAULT_WINDOWS);
-  const [topZ, setTopZ] = useState(20);
+  const topZRef = useRef(20);
+
+  const nextZ = useCallback(() => {
+    topZRef.current += 1;
+    return topZRef.current;
+  }, []);
 
   const openApp = useCallback((id: AppId) => {
-    setTopZ(z => z + 1);
+    const z = nextZ();
     setWindows(ws => ws.map(w =>
-      w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: topZ + 1 } : w
+      w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: z } : w
     ));
-  }, [topZ]);
+  }, [nextZ]);
 
   const closeApp = useCallback((id: AppId) => {
     setWindows(ws => ws.map(w => w.id === id ? { ...w, isOpen: false } : w));
@@ -50,9 +55,9 @@ export default function WindowManager() {
   }, []);
 
   const focusApp = useCallback((id: AppId) => {
-    setTopZ(z => z + 1);
-    setWindows(ws => ws.map(w => w.id === id ? { ...w, zIndex: topZ + 1 } : w));
-  }, [topZ]);
+    const z = nextZ();
+    setWindows(ws => ws.map(w => w.id === id ? { ...w, zIndex: z } : w));
+  }, [nextZ]);
 
   const updatePosition = useCallback((id: AppId, x: number, y: number) => {
     setWindows(ws => ws.map(w => w.id === id ? { ...w, x, y } : w));
@@ -61,6 +66,50 @@ export default function WindowManager() {
   const updateSize = useCallback((id: AppId, width: number, height: number) => {
     setWindows(ws => ws.map(w => w.id === id ? { ...w, width, height } : w));
   }, []);
+
+  const toggleMaximize = useCallback((id: AppId) => {
+    const z = nextZ();
+    setWindows(ws => ws.map(w => {
+      if (w.id !== id) return w;
+      if (!w.isMaximized) {
+        const width = Math.max(520, window.innerWidth - 24);
+        const height = Math.max(320, window.innerHeight - 120);
+        return {
+          ...w,
+          isMaximized: true,
+          zIndex: z,
+          restoreRect: { x: w.x, y: w.y, width: w.width, height: w.height },
+          x: 12,
+          y: 36,
+          width,
+          height,
+        };
+      }
+
+      const rect = w.restoreRect ?? { x: 80, y: 60, width: 560, height: 420 };
+      return {
+        ...w,
+        isMaximized: false,
+        zIndex: z,
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+      };
+    }));
+  }, [nextZ]);
+
+  useEffect(() => {
+    const onCloseRequest = (event: Event) => {
+      const customEvent = event as CustomEvent<{ id: AppId }>;
+      if (customEvent.detail?.id) {
+        closeApp(customEvent.detail.id);
+      }
+    };
+
+    window.addEventListener('devos:close-app', onCloseRequest as EventListener);
+    return () => window.removeEventListener('devos:close-app', onCloseRequest as EventListener);
+  }, [closeApp]);
 
   return (
     <>
@@ -71,6 +120,7 @@ export default function WindowManager() {
             state={win}
             onClose={() => closeApp(win.id)}
             onMinimize={() => minimizeApp(win.id)}
+            onToggleMaximize={() => toggleMaximize(win.id)}
             onFocus={() => focusApp(win.id)}
             onMove={(x, y) => updatePosition(win.id, x, y)}
             onResize={(w, h) => updateSize(win.id, w, h)}
@@ -80,20 +130,29 @@ export default function WindowManager() {
         ) : null
       )}
       {/* Expose openApp to dock via custom event */}
-      <OpenAppListener onOpen={openApp} minimized={windows.filter(w => w.isMinimized)} onRestore={openApp} />
+      <OpenAppListener
+        onOpen={openApp}
+        onClose={closeApp}
+        minimized={windows.filter(w => w.isMinimized)}
+        onRestore={openApp}
+      />
     </>
   );
 }
 
-function OpenAppListener({ onOpen, minimized, onRestore }: {
+function OpenAppListener({ onOpen, onClose, minimized, onRestore }: {
   onOpen: (id: AppId) => void;
+  onClose: (id: AppId) => void;
   minimized: WindowState[];
   onRestore: (id: AppId) => void;
 }) {
-  if (typeof window !== 'undefined') {
-    (window as any).__devos_openApp = onOpen;
-    (window as any).__devos_minimized = minimized;
-    (window as any).__devos_restoreApp = onRestore;
-  }
+  useEffect(() => {
+    const bridge = window as Window & DevosWindowBridge;
+    bridge.__devos_openApp = onOpen;
+    bridge.__devos_closeApp = onClose;
+    bridge.__devos_minimized = minimized;
+    bridge.__devos_restoreApp = onRestore;
+  }, [minimized, onClose, onOpen, onRestore]);
+
   return null;
 }

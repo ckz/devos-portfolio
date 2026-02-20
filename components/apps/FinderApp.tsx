@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Folder, FileText, Image, Music, Code } from 'lucide-react';
 
 const tree = [
   {
@@ -36,16 +35,31 @@ export default function FinderApp() {
   const [preview, setPreview] = useState<string | null>(null);
 
   const current = path[path.length - 1];
+  const rootChildren = tree[0].children ?? [];
 
   return (
     <div className="flex h-full font-mono text-xs" style={{ color: '#e2e8f0' }}>
       {/* Sidebar */}
       <div className="w-32 shrink-0 p-3 space-y-1" style={{ background: '#0d0d15', borderRight: '1px solid #1e1e2e' }}>
         <p className="text-slate-500 text-xs mb-2">Favorites</p>
-        {['Home', 'Projects', 'Desktop'].map(n => (
-          <div key={n} className="flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer hover:bg-white/5 text-slate-400">
-            <span>📁</span><span>{n}</span>
-          </div>
+        {['Home', 'Projects', 'Desktop'].map(name => (
+          <button
+            key={name}
+            className="w-full flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer hover:bg-white/5 text-slate-400 text-left"
+            onClick={() => {
+              if (name === 'Home') {
+                setPath([tree[0]]);
+                return;
+              }
+
+              const node = rootChildren.find(child => child.name === name);
+              if (node) {
+                setPath([tree[0], node]);
+              }
+            }}
+          >
+            <span>📁</span><span>{name}</span>
+          </button>
         ))}
       </div>
 

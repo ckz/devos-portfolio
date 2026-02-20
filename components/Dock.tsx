@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { AppId } from './types';
+import { AppId, DevosWindowBridge } from './types';
 
 const APPS: { id: AppId; emoji: string; label: string }[] = [
   { id: 'about',    emoji: '👤', label: 'About' },
@@ -17,9 +17,8 @@ export default function Dock() {
   const [hovered, setHovered] = useState<AppId | null>(null);
 
   const open = (id: AppId) => {
-    if (typeof window !== 'undefined' && (window as any).__devos_openApp) {
-      (window as any).__devos_openApp(id);
-    }
+    const bridge = window as Window & DevosWindowBridge;
+    bridge.__devos_openApp?.(id);
   };
 
   return (

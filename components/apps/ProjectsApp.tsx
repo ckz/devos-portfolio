@@ -8,8 +8,8 @@ const projects = [
     stars: 1247,
     status: '🟢 Live',
     emoji: '🤖',
-    github: '#',
-    live: '#',
+    github: 'https://github.com',
+    live: 'https://example.com/neuralchat',
   },
   {
     name: 'PixelForge',
@@ -18,8 +18,8 @@ const projects = [
     stars: 892,
     status: '🟢 Live',
     emoji: '🎨',
-    github: '#',
-    live: '#',
+    github: 'https://github.com',
+    live: 'https://example.com/pixelforge',
   },
   {
     name: 'FlowDB',
@@ -28,8 +28,8 @@ const projects = [
     stars: 634,
     status: '🟡 Beta',
     emoji: '🗄️',
-    github: '#',
-    live: '#',
+    github: 'https://github.com',
+    live: 'https://example.com/flowdb',
   },
   {
     name: 'DevOS',
@@ -38,8 +38,8 @@ const projects = [
     stars: 421,
     status: '🟢 Live',
     emoji: '💻',
-    github: '#',
-    live: '#',
+    github: 'https://github.com',
+    live: 'https://example.com/devos',
   },
 ];
 
@@ -72,8 +72,8 @@ export default function ProjectsApp() {
                 ))}
               </div>
               <div className="flex gap-2 text-xs">
-                <a href={p.github} className="text-slate-400 hover:text-white transition-colors">GitHub ↗</a>
-                <a href={p.live}   className="hover:text-cyan-300 transition-colors" style={{ color: '#00D4FF' }}>Live ↗</a>
+                <a href={p.github} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-white transition-colors">GitHub ↗</a>
+                <a href={p.live} target="_blank" rel="noreferrer" className="hover:text-cyan-300 transition-colors" style={{ color: '#00D4FF' }}>Live ↗</a>
               </div>
             </div>
           </div>

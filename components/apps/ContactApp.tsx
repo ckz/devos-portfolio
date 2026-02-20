@@ -40,9 +40,9 @@ export default function ContactApp() {
 
           <div className="flex items-center justify-between pt-2">
             <div className="flex gap-4 text-xs text-slate-500">
-              <a href="https://github.com/alexrivers" className="hover:text-white transition-colors">GitHub ↗</a>
-              <a href="https://linkedin.com/in/alexrivers" className="hover:text-white transition-colors">LinkedIn ↗</a>
-              <a href="https://twitter.com/alexrivers_dev" className="hover:text-white transition-colors">Twitter ↗</a>
+              <a href="https://github.com/alexrivers" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">GitHub ↗</a>
+              <a href="https://linkedin.com/in/alexrivers" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">LinkedIn ↗</a>
+              <a href="https://twitter.com/alexrivers_dev" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">Twitter ↗</a>
             </div>
             <button
               className="px-4 py-1.5 rounded text-xs font-bold transition-all hover:opacity-80"
